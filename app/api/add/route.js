@@ -14,7 +14,9 @@ export async function POST(req) {
   if (type.includes("json")) body = await req.json().catch(() => ({}));
   else { const f = await req.formData().catch(() => null); if (f) body = Object.fromEntries(f.entries()); }
   if (!checkPasscode(body.key || req.headers.get("x-cart-key"))) return reply("Wrong passcode. Check the Shortcut's key.", 401);
-  const out = await addFromRequest(body, cleanName(body.who));
+  let out;
+  try { out = await addFromRequest(body, cleanName(body.who)); }
+  catch (e) { console.error("POST /api/add failed", e); return reply("Our Cart couldn't save it: " + (e?.message || e), 500); }
   if (out.error) return reply(out.error, 400);
   const it = out.item;
   const price = it.price != null ? ` · ${it.currency}${it.price}` : "";

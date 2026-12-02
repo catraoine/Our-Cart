@@ -60,7 +60,12 @@ export default function Cart({ me }) {
     try {
       const r = await fetch("/api/items", { cache: "no-store" });
       if (r.status === 401) { location.href = "/login"; return; }
-      const j = await r.json();
+      const text = await r.text();
+      let j = null; try { j = JSON.parse(text); } catch {}
+      if (!r.ok || !j || !Array.isArray(j.items)) {
+        setStatus("The cart's server said: " + ((j && j.error) || ("error " + r.status)) + " (open /api/health for details)");
+        return;
+      }
       setItems(j.items); setStatus("");
     } catch { setStatus("Can't reach the cart right now. Check your connection."); }
   }, []);
